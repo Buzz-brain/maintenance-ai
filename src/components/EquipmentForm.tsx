@@ -383,7 +383,7 @@ export default function EquipmentForm({ onSubmit, isLoading }: EquipmentFormProp
         </motion.button>
       </form>
 
-      <style jsx>{`
+      <style>{`
         .slider::-webkit-slider-thumb {
           appearance: none;
           height: 20px;

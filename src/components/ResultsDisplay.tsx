@@ -84,11 +84,11 @@ const ResultsDisplay: React.FC<ResultsDisplayProps> = ({ results }) => {
       opacity: 1,
       y: 0,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         damping: 10,
-        stiffness: 100
-      }
-    }
+        stiffness: 100,
+      },
+    },
   };
 
   return (

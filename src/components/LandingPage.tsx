@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   CogIcon, 
@@ -33,7 +33,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       opacity: 1,
       y: 0,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         damping: 10,
         stiffness: 100
       }
@@ -45,7 +45,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
     transition: {
       duration: 2,
       repeat: Infinity,
-      ease: "easeInOut"
+      ease: [0.42, 0, 0.58, 1] as [number, number, number, number]
     }
   };
 
@@ -72,20 +72,23 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
     }
   ];
 
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   return (
-    <div className="min-h-screen flex flex-col">
+  <div className="min-h-screen flex flex-col bg-gradient-to-br from-blue-950 via-blue-900 to-purple-950">
       {/* Navigation */}
       <motion.nav
         initial={{ opacity: 0, y: -50 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex justify-between items-center p-6 backdrop-blur-sm bg-white/10 border-b border-white/20"
+  className="flex justify-between items-center px-4 py-4 sm:px-6 sm:py-6 backdrop-blur-sm bg-white/10 border-b border-white/20 relative"
       >
-        <div className="flex items-center space-x-2">
+  <div className="flex items-center space-x-2">
           <WrenchScrewdriverIcon className="h-8 w-8 text-blue-400" />
           <span className="text-2xl font-bold text-white">MaintenanceAI</span>
         </div>
-        <div className="flex space-x-6">
+        {/* Desktop Nav */}
+  <div className="hidden md:flex space-x-4 sm:space-x-6">
           <button
             onClick={() => onNavigate('dashboard')}
             className="text-white/80 hover:text-white transition-colors duration-200"
@@ -99,6 +102,34 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             History
           </button>
         </div>
+        {/* Hamburger Icon for Mobile */}
+        <button
+          className="md:hidden flex items-center text-white focus:outline-none ml-2"
+          onClick={() => setMobileNavOpen(!mobileNavOpen)}
+          aria-label="Open navigation menu"
+        >
+          <svg className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d={mobileNavOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
+          </svg>
+        </button>
+
+        {/* Mobile Nav */}
+        {mobileNavOpen && (
+          <div className="absolute top-full right-2 mt-2 w-40 rounded-lg shadow-lg bg-white/90 backdrop-blur-md border border-white/20 flex flex-col z-[100] animate-fade-in">
+            <button
+              onClick={() => { setMobileNavOpen(false); onNavigate('dashboard'); }}
+              className="px-4 py-3 text-left text-blue-700 hover:bg-blue-50 border-b border-white/10"
+            >
+              Dashboard
+            </button>
+            <button
+              onClick={() => { setMobileNavOpen(false); onNavigate('history'); }}
+              className="px-4 py-3 text-left text-blue-700 hover:bg-blue-50"
+            >
+              History
+            </button>
+          </div>
+        )}
       </motion.nav>
 
       {/* Hero Section */}
@@ -106,34 +137,38 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="flex-1 flex items-center justify-center px-6 py-20"
+        className="flex-1 flex items-center justify-center px-3 py-10 sm:px-6 sm:py-16 md:py-20"
       >
-        <div className="max-w-6xl mx-auto text-center">
-          <motion.div
-            variants={itemVariants}
-            className="mb-8"
-          >
+        <div className="w-full max-w-6xl mx-auto text-center">
+          {/* Floating Cog Icon - only show when mobile nav is closed */}
+          {!mobileNavOpen && (
             <motion.div
-              animate={floatingAnimation}
-              className="inline-block p-6 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-white/20 mb-8"
+              variants={itemVariants}
+              className="mb-8"
             >
-              <CogIcon className="h-16 w-16 text-blue-400" />
+              <motion.div
+                animate={floatingAnimation}
+                className="inline-block p-6 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-white/20 mb-8 z-0"
+                style={{ position: 'relative', zIndex: 0 }}
+              >
+                <CogIcon className="h-16 w-16 text-blue-400" />
+              </motion.div>
             </motion.div>
-          </motion.div>
+          )}
 
           <motion.h1
             variants={itemVariants}
-            className="text-6xl md:text-7xl font-bold text-white mb-6 leading-tight"
+            className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 sm:mb-6 leading-tight"
           >
             Smart Maintenance
-            <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">
+            <span className="block sm:inline bg-gradient-to-r from-blue-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">
               {" "}Scheduling
             </span>
           </motion.h1>
 
           <motion.p
             variants={itemVariants}
-            className="text-xl md:text-2xl text-white/80 mb-12 max-w-3xl mx-auto leading-relaxed"
+            className="text-base xs:text-lg sm:text-xl md:text-2xl text-white/80 mb-8 sm:mb-12 max-w-3xl mx-auto leading-relaxed"
           >
             Harness the power of AI-driven expert systems to optimize your equipment maintenance schedules, 
             reduce downtime, and prevent costly failures with intelligent predictive analysis.
@@ -141,7 +176,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
 
           <motion.div
             variants={itemVariants}
-            className="flex flex-col sm:flex-row gap-6 justify-center"
+            className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center"
           >
             <motion.button
               onClick={() => onNavigate('dashboard')}
@@ -171,9 +206,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
-        className="py-20 px-6"
+        className="py-10 px-3 sm:py-16 sm:px-6"
       >
-        <div className="max-w-6xl mx-auto">
+        <div className="w-full max-w-6xl mx-auto">
           <motion.div variants={itemVariants} className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
               Powered by Expert Intelligence
@@ -184,7 +219,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {features.map((feature, index) => (
               <motion.div
                 key={index}
@@ -213,9 +248,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
-        className="py-20 px-6"
+        className="py-10 px-3 sm:py-16 sm:px-6"
       >
-        <div className="max-w-4xl mx-auto">
+        <div className="w-full max-w-4xl mx-auto">
           <motion.div variants={itemVariants} className="text-center mb-16">
             <h2 className="text-4xl font-bold text-white mb-6">
               Maintenance Status Categories
@@ -225,7 +260,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
             <motion.div
               variants={itemVariants}
               className="p-6 rounded-xl backdrop-blur-sm bg-gradient-to-b from-red-500/20 to-red-600/10 border border-red-400/30 text-center"
@@ -270,9 +305,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
-        className="p-6 text-center border-t border-white/20 backdrop-blur-sm bg-white/5"
+        className="p-4 sm:p-6 text-center border-t border-white/20 backdrop-blur-sm bg-white/5"
       >
-        <p className="text-white/60">
+        <p className="text-xs sm:text-base text-white/60">
           © 2025 MaintenanceAI. Built with React, Framer Motion & Expert System Intelligence.
         </p>
       </motion.footer>

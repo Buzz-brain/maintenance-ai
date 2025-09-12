@@ -120,7 +120,7 @@ const History: React.FC<HistoryProps> = ({ onNavigate }) => {
       opacity: 1,
       y: 0,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         damping: 10,
         stiffness: 100
       }
@@ -128,16 +128,16 @@ const History: React.FC<HistoryProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-blue-950 via-blue-900 to-purple-950">
       {/* Header */}
       <motion.header
         initial={{ opacity: 0, y: -50 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between p-6 backdrop-blur-sm bg-white/10 border-b border-white/20"
+        className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 sm:p-6 backdrop-blur-sm bg-white/10 border-b border-white/20"
       >
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-4 w-full sm:w-auto">
           <motion.button
-            onClick={() => onNavigate('landing')}
+            onClick={() => onNavigate("landing")}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             className="p-2 rounded-lg backdrop-blur-sm bg-white/10 hover:bg-white/20 border border-white/20 transition-all duration-200"
@@ -147,8 +147,8 @@ const History: React.FC<HistoryProps> = ({ onNavigate }) => {
           <h1 className="text-2xl font-bold text-white">Maintenance History</h1>
         </div>
         <button
-          onClick={() => onNavigate('dashboard')}
-          className="px-4 py-2 backdrop-blur-sm bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white transition-all duration-200"
+          onClick={() => onNavigate("dashboard")}
+          className="w-full sm:w-auto px-4 py-2 backdrop-blur-sm bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white transition-all duration-200"
         >
           New Analysis
         </button>
@@ -170,7 +170,9 @@ const History: React.FC<HistoryProps> = ({ onNavigate }) => {
               <div className="flex items-center space-x-3">
                 <ExclamationTriangleIcon className="h-8 w-8 text-red-400" />
                 <div>
-                  <div className="text-2xl font-bold text-red-300">{stats.critical || 0}</div>
+                  <div className="text-2xl font-bold text-red-300">
+                    {stats.critical || 0}
+                  </div>
                   <div className="text-red-200/70">Critical</div>
                 </div>
               </div>
@@ -183,7 +185,9 @@ const History: React.FC<HistoryProps> = ({ onNavigate }) => {
               <div className="flex items-center space-x-3">
                 <ClockIcon className="h-8 w-8 text-amber-400" />
                 <div>
-                  <div className="text-2xl font-bold text-amber-300">{stats.high || 0}</div>
+                  <div className="text-2xl font-bold text-amber-300">
+                    {stats.high || 0}
+                  </div>
                   <div className="text-amber-200/70">High Priority</div>
                 </div>
               </div>
@@ -196,7 +200,9 @@ const History: React.FC<HistoryProps> = ({ onNavigate }) => {
               <div className="flex items-center space-x-3">
                 <CogIcon className="h-8 w-8 text-blue-400" />
                 <div>
-                  <div className="text-2xl font-bold text-blue-300">{stats.medium || 0}</div>
+                  <div className="text-2xl font-bold text-blue-300">
+                    {stats.medium || 0}
+                  </div>
                   <div className="text-blue-200/70">Medium Priority</div>
                 </div>
               </div>
@@ -209,7 +215,9 @@ const History: React.FC<HistoryProps> = ({ onNavigate }) => {
               <div className="flex items-center space-x-3">
                 <CheckCircleIcon className="h-8 w-8 text-emerald-400" />
                 <div>
-                  <div className="text-2xl font-bold text-emerald-300">{stats.low || 0}</div>
+                  <div className="text-2xl font-bold text-emerald-300">
+                    {stats.low || 0}
+                  </div>
                   <div className="text-emerald-200/70">Good Condition</div>
                 </div>
               </div>
@@ -223,85 +231,141 @@ const History: React.FC<HistoryProps> = ({ onNavigate }) => {
             animate="visible"
             className="space-y-4"
           >
-            <motion.div
-              variants={itemVariants}
-              className="mb-6"
-            >
-              <h2 className="text-xl font-semibold text-white mb-2">Recent Analysis History</h2>
-              <p className="text-white/70">Track your equipment maintenance recommendations and completion status</p>
+            <motion.div variants={itemVariants} className="mb-6">
+              <h2 className="text-xl font-semibold text-white mb-2">
+                Recent Analysis History
+              </h2>
+              <p className="text-white/70">
+                Track your equipment maintenance recommendations and completion
+                status
+              </p>
             </motion.div>
 
             {historyData.map((entry, index) => {
               const colors = getPriorityColor(entry.priority);
               const PriorityIcon = getPriorityIcon(entry.priority);
-              
+
               return (
                 <motion.div
                   key={entry.id}
                   variants={itemVariants}
-                  whileHover={{ y: -2, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+                  whileHover={{
+                    y: -2,
+                    transition: { type: "spring", stiffness: 300, damping: 20 },
+                  }}
                   className="p-6 rounded-2xl backdrop-blur-sm bg-gradient-to-b from-white/10 to-white/5 border border-white/20 hover:border-white/30 transition-all duration-300"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                      <div className={`p-3 rounded-full bg-gradient-to-r ${colors.bg} ${colors.border} border`}>
-                        <PriorityIcon className={`h-6 w-6 ${colors.icon}`} />
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 md:gap-4">
+                    {/* Left: Icon & Info */}
+                    <div className="flex flex-col xs:flex-row xs:items-center gap-3 xs:gap-4 flex-1 min-w-0">
+                      <div
+                        className={`flex-shrink-0 p-3 rounded-full bg-gradient-to-r ${colors.bg} ${colors.border} border w-fit mx-auto xs:mx-0`}
+                      >
+                        <PriorityIcon className={`h-7 w-7 ${colors.icon}`} />
                       </div>
-                      <div>
-                        <div className="flex items-center space-x-3 mb-1">
-                          <h3 className="text-lg font-semibold text-white">{entry.equipmentName}</h3>
-                          <span className="text-white/50">•</span>
-                          <span className="text-white/70">{entry.equipmentId}</span>
+                      <div className="flex flex-col gap-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5 min-w-0">
+                          <h3 className="truncate text-base xs:text-lg font-semibold text-white max-w-[60vw] xs:max-w-xs">
+                            {entry.equipmentName}
+                          </h3>
+                          <span className="hidden xs:inline text-white/50">
+                            •
+                          </span>
+                          <span className="truncate text-white/70 max-w-[40vw] xs:max-w-[120px]">
+                            {entry.equipmentId}
+                          </span>
                         </div>
-                        <div className="flex items-center space-x-4 text-sm text-white/60">
-                          <div className="flex items-center space-x-1">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs xs:text-sm text-white/60">
+                          <div className="flex items-center gap-1">
                             <CalendarIcon className="h-4 w-4" />
-                            <span>{new Date(entry.analysisDate).toLocaleDateString()}</span>
+                            <span className="truncate">
+                              {new Date(
+                                entry.analysisDate
+                              ).toLocaleDateString()}
+                            </span>
                           </div>
-                          <div className="flex items-center space-x-1">
+                          <div className="flex items-center gap-1">
                             <WrenchScrewdriverIcon className="h-4 w-4" />
-                            <span>{entry.schedule}</span>
+                            <span className="truncate">{entry.schedule}</span>
                           </div>
                         </div>
                       </div>
                     </div>
-                    
-                    <div className="flex items-center space-x-6">
-                      <div className="text-center">
-                        <div className="text-lg font-semibold text-white">{entry.confidence}%</div>
+
+                    {/* Right: Stats & Action */}
+                    <div className="flex flex-row flex-wrap items-center justify-between gap-3 xs:gap-4 md:gap-6 mt-4 md:mt-0">
+                      <div className="flex flex-col items-center min-w-[70px]">
+                        <div className="text-base xs:text-lg font-semibold text-white">
+                          {entry.confidence}%
+                        </div>
                         <div className="text-xs text-white/60">Confidence</div>
                       </div>
-                      
-                      <div className="text-center">
-                        <div className={`text-sm font-medium capitalize ${getStatusColor(entry.status)}`}>
+                      <div className="flex flex-col items-center min-w-[70px]">
+                        <div
+                          className={`text-xs xs:text-sm font-medium capitalize ${getStatusColor(
+                            entry.status
+                          )}`}
+                        >
                           {entry.status}
                         </div>
                         <div className="text-xs text-white/60">Status</div>
                       </div>
-                      
                       <motion.button
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={() => handleViewDetails(entry)}
-                        className="px-4 py-2 rounded-lg backdrop-blur-sm bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm transition-all duration-200"
+                        className="w-full xs:w-auto px-4 py-2 rounded-lg backdrop-blur-sm bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        tabIndex={0}
                       >
                         View Details
                       </motion.button>
                     </div>
                   </div>
-                  
+
                   {/* Progress bar for confidence */}
-                  <div className="mt-4 pt-4 border-t border-white/10">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-white/70">Analysis Confidence</span>
-                      <span className="text-sm font-medium text-white">{entry.confidence}%</span>
+                  {/* <div className="mt-5 pt-4 border-t border-white/10">
+                    <div className="flex flex-col xs:flex-row xs:justify-between xs:items-center gap-1 mb-2">
+                      <span className="text-xs xs:text-sm text-white/70">
+                        Analysis Confidence
+                      </span>
+                      <span className="text-xs xs:text-sm font-medium text-white">
+                        {entry.confidence}%
+                      </span>
                     </div>
                     <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
                       <motion.div
                         className={`h-full bg-gradient-to-r ${
-                          entry.confidence >= 90 ? 'from-emerald-400 to-emerald-500' :
-                          entry.confidence >= 70 ? 'from-blue-400 to-blue-500' :
-                          'from-amber-400 to-amber-500'
+                          entry.confidence >= 90
+                            ? "from-emerald-400 to-emerald-500"
+                            : entry.confidence >= 70
+                            ? "from-blue-400 to-blue-500"
+                            : "from-amber-400 to-amber-500"
+                        }`}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${entry.confidence}%` }}
+                        transition={{ duration: 1, delay: index * 0.1 }}
+                      />
+                    </div>
+                  </div> */}
+
+                  {/* Progress bar for confidence */}
+                  <div className="mt-4 pt-4 border-t border-white/10">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm text-white/70">
+                        Analysis Confidence
+                      </span>
+                      <span className="text-sm font-medium text-white">
+                        {entry.confidence}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
+                      <motion.div
+                        className={`h-full bg-gradient-to-r ${
+                          entry.confidence >= 90
+                            ? "from-emerald-400 to-emerald-500"
+                            : entry.confidence >= 70
+                            ? "from-blue-400 to-blue-500"
+                            : "from-amber-400 to-amber-500"
                         }`}
                         initial={{ width: 0 }}
                         animate={{ width: `${entry.confidence}%` }}

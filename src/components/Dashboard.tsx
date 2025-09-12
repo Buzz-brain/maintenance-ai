@@ -3,49 +3,44 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeftIcon,
   CogIcon,
-  ClockIcon,
-  ExclamationTriangleIcon,
-  CheckCircleIcon,
   SparklesIcon,
   InformationCircleIcon
 } from '@heroicons/react/24/outline';
+
 import EquipmentForm from './EquipmentForm';
 import ResultsDisplay from './ResultsDisplay';
-import { saveMaintenanceAnalysis, EquipmentData as StorageEquipmentData, MaintenanceRecommendation as StorageMaintenanceRecommendation } from '../utils/storage';
+import { saveMaintenanceAnalysis, EquipmentData, MaintenanceRecommendation } from '../utils/storage';
 
 interface DashboardProps {
   onNavigate: (page: 'landing' | 'dashboard' | 'history') => void;
 }
 
-export type { EquipmentData } from './EquipmentForm';
-export type { MaintenanceRecommendation } from '../utils/storage';
-
 const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
-  const [results, setResults] = useState<StorageMaintenanceRecommendation | null>(null);
+  const [results, setResults] = useState<MaintenanceRecommendation | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleFormSubmit = async (data: StorageEquipmentData) => {
+  const handleFormSubmit = async (data: EquipmentData) => {
     setIsLoading(true);
     try {
       // Call the Python backend API
-  const response = await fetch('/api/analyze', {
+      const response = await fetch('/api/analyze', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          equipmentType: data.equipmentType,
+          id: data.id,
+          name: data.name,
+          type: data.type,
           usageHours: data.usageHours,
           lastServiceDate: data.lastServiceDate,
           condition: data.condition,
           vibrationLevel: data.vibrationLevel,
           faultLogs: data.faultLogs,
-          operatingEnvironment: data.environment,
-          criticalityLevel: data.criticalityLevel,
-          maintenanceHistory: data.maintenanceHistory,
-          temperatureRange: data.temperatureRange,
+          safetyRisk: data.safetyRisk,
+          environment: data.environment,
           loadFactor: data.loadFactor,
-          safetyRisk: data.safetyRisk
+          temperature: data.temperature
         })
       });
       if (!response.ok) {
@@ -63,14 +58,14 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   // generateMockResults removed: now using backend for inference
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-blue-950 via-blue-900 to-purple-950">
       {/* Header */}
       <motion.header
         initial={{ opacity: 0, y: -50 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between p-6 backdrop-blur-sm bg-white/10 border-b border-white/20"
+        className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 sm:p-6 backdrop-blur-sm bg-white/10 border-b border-white/20"
       >
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-4 w-full sm:w-auto">
           <motion.button
             onClick={() => onNavigate('landing')}
             whileHover={{ scale: 1.1 }}
@@ -83,31 +78,34 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
         <button
           onClick={() => onNavigate('history')}
-          className="px-4 py-2 backdrop-blur-sm bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white transition-all duration-200"
+          className="w-full sm:w-auto px-4 py-2 backdrop-blur-sm bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white transition-all duration-200"
         >
           View History
         </button>
       </motion.header>
 
-      <div className="flex-1 p-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-8">
-            {/* Equipment Form */}
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-            >
+      <main className="flex-1 w-full px-2 py-4 sm:px-4 md:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+          {/* Equipment Form */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+            className="min-w-0"
+          >
+            <div className="h-full flex flex-col">
               <EquipmentForm onSubmit={handleFormSubmit} isLoading={isLoading} />
-            </motion.div>
+            </div>
+          </motion.div>
 
-            {/* Results Section */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 }}
-              className="space-y-6"
-            >
+          {/* Results Section */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.4 }}
+            className="min-w-0"
+          >
+            <div className="h-full flex flex-col">
               <AnimatePresence mode="wait">
                 {isLoading ? (
                   <motion.div
@@ -115,11 +113,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
-                    className="flex flex-col items-center justify-center p-12 rounded-2xl backdrop-blur-sm bg-gradient-to-b from-white/10 to-white/5 border border-white/20"
+                    className="flex flex-col items-center justify-center p-6 xs:p-8 sm:p-10 md:p-12 rounded-2xl backdrop-blur-sm bg-gradient-to-b from-white/10 to-white/5 border border-white/20 min-h-[320px]"
                   >
                     <motion.div
                       animate={{ rotate: 360 }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                      transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
                       className="mb-6"
                     >
                       <SparklesIcon className="h-16 w-16 text-blue-400" />
@@ -157,18 +155,20 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                     </motion.div>
                   </motion.div>
                 ) : results ? (
-                  <ResultsDisplay key="results" results={results} />
+                  <div className="w-full">
+                    <ResultsDisplay key="results" results={results} />
+                  </div>
                 ) : (
                   <motion.div
                     key="placeholder"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-col items-center justify-center p-12 rounded-2xl backdrop-blur-sm bg-gradient-to-b from-white/10 to-white/5 border border-white/20 border-dashed"
+                    className="flex flex-col items-center justify-center p-6 xs:p-8 sm:p-10 md:p-12 rounded-2xl backdrop-blur-sm bg-gradient-to-b from-white/10 to-white/5 border border-white/20 border-dashed min-h-[320px]"
                   >
                     <CogIcon className="h-16 w-16 text-white/40 mb-6" />
                     <h3 className="text-xl font-semibold text-white mb-2">Ready for Analysis</h3>
                     <p className="text-white/70 text-center">
-                      Fill out the equipment form to receive intelligent maintenance recommendations 
+                      Fill out the equipment form to receive intelligent maintenance recommendations
                       powered by our expert system.
                     </p>
                     <div className="mt-6 flex items-center space-x-2 text-sm text-white/60">
@@ -178,10 +178,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import LandingPage from './components/LandingPage';
 import Dashboard from './components/Dashboard';
@@ -14,8 +14,8 @@ function App() {
   };
 
   const pageTransition = {
-    type: "tween",
-    ease: "anticipate",
+    type: "tween" as const,
+    ease: [0.42, 0, 0.58, 1] as [number, number, number, number],
     duration: 0.5
   };
 
