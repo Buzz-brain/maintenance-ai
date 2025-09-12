@@ -1,4 +1,15 @@
 import os
+from flask import send_from_directory
+# Serve React/Vite frontend static files
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve_frontend(path):
+    dist_dir = os.path.join(os.path.dirname(__file__), '../dist')
+    if path != "" and os.path.exists(os.path.join(dist_dir, path)):
+        return send_from_directory(dist_dir, path)
+    else:
+        return send_from_directory(dist_dir, 'index.html')
+import os
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify
 from flask_cors import CORS
