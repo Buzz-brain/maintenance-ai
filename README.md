@@ -73,6 +73,37 @@
 
 ---
 
+
+## 🖼️ Screenshots
+
+Below are real screenshots of the application to showcase its main features and user interface:
+
+### Home Page
+![Home Page](images/home.png)
+*Landing page introducing the expert system.*
+
+### Dashboard
+![Dashboard](images/dashboard.png)
+*Main dashboard for scheduling and viewing equipment maintenance.*
+
+### Dashboard (Mobile View)
+![Dashboard Mobile](images/dashboard2.png)
+*Dashboard optimized for mobile devices.*
+
+### History Page
+![History](images/history.png)
+*View of maintenance history records.*
+
+### History (Mobile View)
+![History Mobile](images/history2.png)
+*History page on a mobile device.*
+
+### Alternate Home Views
+![Home Alt 1](images/home1.png)
+![Home Alt 2](images/home2.png)
+*Additional landing page variations.*
+
+---
 ## 🚀 Deployment (Render)
 
 1. **Build Command:**
