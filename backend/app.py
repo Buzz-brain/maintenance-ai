@@ -1,17 +1,7 @@
 import os
-from flask import send_from_directory
-# Serve React/Vite frontend static files
-@app.route('/', defaults={'path': ''})
-@app.route('/<path:path>')
-def serve_frontend(path):
-    dist_dir = os.path.join(os.path.dirname(__file__), '../dist')
-    if path != "" and os.path.exists(os.path.join(dist_dir, path)):
-        return send_from_directory(dist_dir, path)
-    else:
-        return send_from_directory(dist_dir, 'index.html')
-import os
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify
+from flask import send_from_directory
 from flask_cors import CORS
 from dataclasses import dataclass
 from typing import List, Dict, Any
@@ -384,6 +374,16 @@ class ExpertSystem:
 # Initialize the expert system
 expert_system = ExpertSystem()
 
+# Serve React/Vite frontend static files
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve_frontend(path):
+    dist_dir = os.path.join(os.path.dirname(__file__), '../dist')
+    if path != "" and os.path.exists(os.path.join(dist_dir, path)):
+        return send_from_directory(dist_dir, path)
+    else:
+        return send_from_directory(dist_dir, 'index.html')
+    
 @app.route('/api/analyze', methods=['POST'])
 def analyze_equipment():
     """Analyze equipment and return maintenance recommendations"""
