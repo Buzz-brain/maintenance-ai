@@ -19,11 +19,12 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [results, setResults] = useState<MaintenanceRecommendation | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const handleFormSubmit = async (data: EquipmentData) => {
     setIsLoading(true);
     try {
       // Call the Python backend API
-      const response = await fetch('/api/analyze', {
+      const response = await fetch(`${API_BASE_URL}/analyze`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
