@@ -26,130 +26,41 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
   const handleFormSubmit = async (data: StorageEquipmentData) => {
     setIsLoading(true);
-    
     try {
-      // Simulate API call - in production, this would call the Python backend
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Mock expert system logic (this would be handled by the backend)
-      const mockResults = generateMockResults(data);
-      setResults(mockResults);
-      
-      // Save to localStorage
-      saveMaintenanceAnalysis(data, mockResults);
+      // Call the Python backend API
+      const response = await fetch('http://localhost:5000/api/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          equipmentType: data.equipmentType,
+          usageHours: data.usageHours,
+          lastServiceDate: data.lastServiceDate,
+          condition: data.condition,
+          vibrationLevel: data.vibrationLevel,
+          faultLogs: data.faultLogs,
+          operatingEnvironment: data.environment,
+          criticalityLevel: data.criticalityLevel,
+          maintenanceHistory: data.maintenanceHistory,
+          temperatureRange: data.temperatureRange,
+          loadFactor: data.loadFactor,
+          safetyRisk: data.safetyRisk
+        })
+      });
+      if (!response.ok) {
+        throw new Error('Failed to get recommendation from backend');
+      }
+      const result = await response.json();
+      setResults(result);
+      saveMaintenanceAnalysis(data, result);
     } catch (error) {
       console.error('Error processing equipment data:', error);
     } finally {
       setIsLoading(false);
     }
   };
-
-  const generateMockResults = (data: StorageEquipmentData): StorageMaintenanceRecommendation => {
-    // Simplified rule-based logic for demonstration
-    let schedule = 'Scheduled';
-    let priority = 'Medium';
-    let confidence = 85;
-    const reasoning: string[] = [];
-    const recommendations: string[] = [];
-    
-    // Rule 1: High usage hours
-    if (data.usageHours > 1000) {
-      const daysSinceService = Math.floor((new Date().getTime() - new Date(data.lastServiceDate).getTime()) / (1000 * 60 * 60 * 24));
-      if (daysSinceService > 180) {
-        schedule = 'Critical';
-        priority = 'Critical';
-        confidence = 95;
-        reasoning.push('High usage hours (>1000) with service overdue (>6 months)');
-        recommendations.push('Schedule immediate comprehensive inspection');
-      }
-    }
-    
-    // Rule 2: Vibration issues
-    if (data.vibrationLevel === 'High' || data.vibrationLevel === 'Critical') {
-      schedule = 'Critical';
-      priority = 'Critical';
-      confidence = Math.max(confidence, 90);
-      reasoning.push('High vibration levels detected - potential bearing or alignment issues');
-      recommendations.push('Perform vibration analysis and bearing inspection');
-    }
-    
-    // Rule 3: Multiple fault logs
-    if (data.faultLogs > 3) {
-      if (schedule !== 'Critical') {
-        schedule = 'Due Soon';
-        priority = 'High';
-      }
-      confidence = Math.max(confidence, 80);
-      reasoning.push(`Multiple fault occurrences (${data.faultLogs}) indicate recurring issues`);
-      recommendations.push('Investigate root cause of recurring faults');
-    }
-    
-    // Rule 4: Good condition with low usage
-    if (data.condition === 'Excellent' && data.usageHours < 500) {
-      schedule = 'Good';
-      priority = 'Low';
-      confidence = 75;
-      reasoning.push('Equipment in excellent condition with low usage hours');
-      recommendations.push('Continue regular monitoring schedule');
-    }
-    
-    // Rule 5: Harsh environment factor
-    if (data.environment === 'Harsh') {
-      if (priority !== 'Critical') {
-        priority = 'High';
-      }
-      reasoning.push('Harsh operating environment increases maintenance requirements');
-      recommendations.push('Implement enhanced protection measures');
-    }
-    
-    // Rule 6: High load factor
-    if (data.loadFactor > 80) {
-      if (priority !== 'Critical') {
-        priority = 'High';
-      }
-      reasoning.push('Heavy load factor increases wear and maintenance needs');
-      recommendations.push('Monitor load-bearing components');
-    }
-    
-    // Rule 7: High temperature
-    if (data.temperature > 60) {
-      if (priority !== 'Critical') {
-        priority = 'High';
-      }
-      reasoning.push('High temperature operation with significant usage hours');
-      recommendations.push('Check thermal protection systems');
-    }
-    
-    // Rule 8: Safety risk considerations
-    if (data.safetyRisk === 'High' || data.safetyRisk === 'Critical') {
-      if (schedule !== 'Critical') {
-        schedule = 'Due Soon';
-        priority = 'High';
-      }
-      reasoning.push('High safety risk requires accelerated maintenance schedule');
-      recommendations.push('Prioritize safety-critical component inspection');
-    }
-    
-    // Default recommendations if none set
-    if (recommendations.length === 0) {
-      recommendations.push('Continue standard maintenance schedule');
-      recommendations.push('Monitor equipment performance indicators');
-    }
-    
-    const nextCheckDate = new Date();
-    nextCheckDate.setDate(nextCheckDate.getDate() + (schedule === 'Critical' ? 7 : schedule === 'Due Soon' ? 30 : 90));
-    
-    return {
-      schedule,
-      priority,
-      confidence,
-      reasoning,
-      recommendations,
-      estimatedCost: schedule === 'Critical' ? '$2,500 - $5,000' : schedule === 'Due Soon' ? '$1,000 - $2,500' : '$500 - $1,000',
-      riskLevel: schedule === 'Critical' ? 'High' : schedule === 'Due Soon' ? 'Medium' : 'Low',
-      nextCheckDate: nextCheckDate.toISOString().split('T')[0]
-    };
-  };
+  // generateMockResults removed: now using backend for inference
 
   return (
     <div className="min-h-screen">

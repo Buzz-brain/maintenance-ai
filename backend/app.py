@@ -51,7 +51,7 @@ class ExpertSystem:
                     "schedule": "Critical",
                     "priority": "Critical",
                     "confidence_boost": 15,
-                    "reasoning": "High usage hours (>1000) with service overdue (>6 months)",
+                    "reasoning": (lambda data: "High usage hours (>1000) with service overdue (>6 months)"),
                     "recommendations": ["Schedule immediate comprehensive inspection", "Check for wear indicators"]
                 },
                 priority=1,
@@ -66,7 +66,7 @@ class ExpertSystem:
                     "schedule": "Critical",
                     "priority": "Critical",
                     "confidence_boost": 20,
-                    "reasoning": "High vibration levels detected - potential bearing or alignment issues",
+                    "reasoning": (lambda data: "High vibration levels detected - potential bearing or alignment issues"),
                     "recommendations": ["Perform immediate vibration analysis", "Inspect bearings and alignment"]
                 },
                 priority=1,
@@ -84,7 +84,7 @@ class ExpertSystem:
                     "schedule": "Critical",
                     "priority": "Critical",
                     "confidence_boost": 18,
-                    "reasoning": f"Critical equipment with {data.fault_logs} recorded faults",
+                    "reasoning": (lambda data: f"Critical equipment with {data.fault_logs} recorded faults"),
                     "recommendations": ["Immediate fault analysis required", "Consider equipment replacement evaluation"]
                 },
                 priority=1,
@@ -99,7 +99,7 @@ class ExpertSystem:
                     "schedule": "Critical",
                     "priority": "Critical",
                     "confidence_boost": 17,
-                    "reasoning": f"Equipment condition reported as {data.condition.lower()}",
+                    "reasoning": (lambda data: f"Equipment condition reported as {data.condition.lower()}"),
                     "recommendations": ["Immediate inspection required", "Prepare replacement parts inventory"]
                 },
                 priority=1,
@@ -132,7 +132,7 @@ class ExpertSystem:
                     "schedule": "Due Soon",
                     "priority": "High",
                     "confidence_boost": 10,
-                    "reasoning": f"Multiple fault occurrences ({data.fault_logs}) indicate recurring issues",
+                    "reasoning": (lambda data: f"Multiple fault occurrences ({data.fault_logs}) indicate recurring issues"),
                     "recommendations": ["Investigate root cause of recurring faults", "Review maintenance procedures"]
                 },
                 priority=2,
@@ -197,7 +197,7 @@ class ExpertSystem:
             # Rule 10: Scheduled - Heavy load factor
             MaintenanceRule(
                 id="R010",
-                condition=lambda data: data.load_factor.lower() == "heavy",
+                condition=lambda data: str(data.load_factor).lower() == "heavy",
                 action={
                     "schedule": "Scheduled",
                     "priority": "Medium",
@@ -285,7 +285,11 @@ class ExpertSystem:
                     
                     # Add reasoning
                     if "reasoning" in action:
-                        reasoning.append(action["reasoning"])
+                        r = action["reasoning"]
+                        if callable(r):
+                            reasoning.append(r(equipment_data))
+                        else:
+                            reasoning.append(r)
                     
                     # Add recommendations
                     if "recommendations" in action:
