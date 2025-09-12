@@ -84,15 +84,15 @@ Below are real screenshots of the application to showcase its main features and 
 ![Home Page 1](images/home1.png)
 ![Home Page 2](images/home2.png)
 
-### Dashboard
-*Main dashboard for scheduling and viewing equipment maintenance.*
-![Dashboard](images/dashboard.png)
-![Dashboard 1](images/dashboard2.png)
+### Dashboard & Result
+*Main dashboard and result display for scheduling and viewing equipment maintenance outcomes.*
+![Dashboard & Result](images/dashboard-result.png)
+![Dashboard & Result 1](images/dashboard-result1.png)
 
 ### History Page
 *View of maintenance history records.*
 ![History](images/history.png)
-![History 1](images/history2.png)
+![History 1](images/history1.png)
 
 ---
 
